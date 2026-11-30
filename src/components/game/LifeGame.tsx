@@ -801,7 +801,7 @@ export function LifeGame({
             <motion.div
               initial={{ y: 30 }}
               animate={{ y: 0 }}
-              className="max-h-[70vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/10 bg-void-900 p-6"
+              className="max-h-[70cqh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/10 bg-void-900 p-6"
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-label="Sources"

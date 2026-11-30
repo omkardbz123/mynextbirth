@@ -89,7 +89,7 @@ function Shell({
       {children}
       <div className="pointer-events-none absolute inset-x-0 top-[13%] flex flex-col items-center gap-2 px-6 text-center">
         <p className="label-type -rotate-1 bg-[#ffc82e] px-3 py-1 text-[#171513] shadow-[3px_3px_0_0_#171513]">{hint}</p>
-        <p className="max-w-xl bg-[#f4ecdd] px-3 py-1 font-serif text-[clamp(1rem,4.4vh,1.6rem)] leading-snug text-[#1f2340]">{instruction}</p>
+        <p className="max-w-xl bg-[#f4ecdd] px-3 py-1 font-serif text-[clamp(1rem,4.4cqh,1.6rem)] leading-snug text-[#1f2340]">{instruction}</p>
       </div>
     </motion.div>
   );
@@ -111,10 +111,10 @@ function TapRing({ x, y }: { x: string; y: string }) {
 /** A heavy white body pressing in from one side, drawn in ink with an off-register misprint. */
 function Body({ side, press }: { side: "left" | "right"; press: MotionValue<number> }) {
   // press 0 → just at the edge; 1 → covers half the screen.
-  const x = useTransform(press, (p) => `${(side === "left" ? -1 : 1) * (62 - p * 60)}vw`);
-  const pos = side === "left" ? { left: "-14vw" } : { right: "-14vw" };
+  const x = useTransform(press, (p) => `${(side === "left" ? -1 : 1) * (62 - p * 60)}cqw`);
+  const pos = side === "left" ? { left: "-14cqw" } : { right: "-14cqw" };
   return (
-    <motion.div aria-hidden className="pointer-events-none absolute top-[-8vh] h-[120vh] w-[78vw]" style={{ x, ...pos }}>
+    <motion.div aria-hidden className="pointer-events-none absolute top-[-8cqh] h-[120cqh] w-[78cqw]" style={{ x, ...pos }}>
       <div className="absolute inset-0 rounded-[50%] bg-[#ff48b0] opacity-40" style={{ transform: `translate(${side === "left" ? 7 : -7}px, 5px)` }} />
       <div
         className="absolute inset-0 rounded-[50%] border-[4px]"
@@ -168,7 +168,8 @@ export function CrowdGame({ camera, reduced, idleMs, onDone }: GameProps) {
     g.touch();
     pushes.current += 1;
     sfx.push();
-    const side = e.clientX < window.innerWidth / 2 ? left : right;
+    // Measured on the game surface itself, so it stays right when the stage is drawn rotated.
+    const side = e.nativeEvent.offsetX < e.currentTarget.clientWidth / 2 ? left : right;
     // Each push is a little weaker than the last.
     side.set(Math.max(0, side.get() - Math.max(0.08, 0.3 - pushes.current * 0.025)));
     if (!reduced) {
@@ -251,7 +252,7 @@ export function WalkGame({ camera, reduced, idleMs, onDone }: GameProps) {
       {/* Legs meter, printed */}
       <div className="pointer-events-none absolute bottom-[16%] left-1/2 flex -translate-x-1/2 items-center gap-2">
         <span className="label-type bg-[#f4ecdd] px-2 py-0.5 text-[#171513]">Legs</span>
-        <span className="h-3 w-[min(40vw,16rem)] border-2 border-[#171513] bg-[#f4ecdd]">
+        <span className="h-3 w-[min(40cqw,16rem)] border-2 border-[#171513] bg-[#f4ecdd]">
           <motion.span className="block h-full bg-[#de8c32]" animate={{ width: `${(1 - fatigue) * 100}%` }} transition={{ duration: 0.3 }} />
         </span>
       </div>
@@ -323,8 +324,8 @@ export function CageGame({ camera, reduced, idleMs, onDone }: GameProps) {
     <Shell hint="Push the cage door" instruction="Tap to push. The wire gives a little. The latch holds." ended={g.ended} onTap={tap}>
       <Wire bulge={bulge} />
       {/* The latch, right of centre */}
-      <motion.div aria-hidden className="pointer-events-none absolute right-[22%] top-[46%] h-[9vh] w-[3.2vh] border-[3px] border-[#171513] bg-[#9aa3ad]" style={{ x: latch, boxShadow: `4px 4px 0 0 ${INK}` }}>
-        <span className="absolute left-1/2 top-1/2 h-[2.4vh] w-[2.4vh] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#171513] bg-[#ffc82e]" />
+      <motion.div aria-hidden className="pointer-events-none absolute right-[22%] top-[46%] h-[9cqh] w-[3.2cqh] border-[3px] border-[#171513] bg-[#9aa3ad]" style={{ x: latch, boxShadow: `4px 4px 0 0 ${INK}` }}>
+        <span className="absolute left-1/2 top-1/2 h-[2.4cqh] w-[2.4cqh] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#171513] bg-[#ffc82e]" />
       </motion.div>
       {!g.ended && <TapRing x="50%" y="58%" />}
     </Shell>

@@ -21,7 +21,7 @@ function fmt(n: number): string {
 
 export default function MethodPage() {
   return (
-    <div className="min-h-[100dvh] bg-void-950 text-void-100">
+    <div className="min-h-[100cqh] bg-void-950 text-void-100">
       <div className="mx-auto max-w-3xl px-4 py-16">
         <Link
           href="/"

@@ -241,7 +241,6 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                   still={stills[visual.id] ? `/film/${film.folder}/${stills[visual.id]}` : null}
                   frozen={Boolean(game) || phase === "ending"}
                   slowEnd={nextIsGame}
-                  muted={muted}
                   reduced={reduced}
                   placeholderMs={timings.placeholderMs / speed}
                   speed={speed}
@@ -312,7 +311,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                 animate={{ opacity: 1, letterSpacing: "0.2em" }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduced ? 0 : 1.2 }}
-                className="pointer-events-none absolute inset-x-0 top-[36%] text-center font-serif text-[clamp(2.5rem,14vh,6rem)] uppercase text-[#f4ecdd] [text-shadow:0.05em_0.04em_0_rgb(222_140_50/0.7)]"
+                className="pointer-events-none absolute inset-x-0 top-[36%] text-center font-serif text-[clamp(2.5rem,14cqh,6rem)] uppercase text-[#f4ecdd] [text-shadow:0.05em_0.04em_0_rgb(222_140_50/0.7)]"
               >
                 {chapterShown}
               </motion.p>
@@ -329,7 +328,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduced ? 0 : 0.6 / speed, delay: reduced ? 0 : 0.3 / speed }}
-                  className="mx-auto max-w-3xl font-serif text-[clamp(1.05rem,4.6vh,1.9rem)] leading-[1.6]"
+                  className="mx-auto max-w-3xl font-serif text-[clamp(1.05rem,4.6cqh,1.9rem)] leading-[1.6]"
                   aria-live="polite"
                 >
                   {/* A printed paper subtitle strip */}
@@ -376,9 +375,9 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
               <motion.div
                 key="wake"
                 aria-hidden
-                className="pointer-events-none absolute left-1/2 top-[62%] z-50 h-[10vmax] w-[10vmax] rounded-full"
+                className="pointer-events-none absolute left-1/2 top-[62%] z-50 h-[10cqmax] w-[10cqmax] rounded-full"
                 // A ring of light that opens onto the page behind, in that page's own colour.
-                style={{ x: "-50%", y: "-50%", background: "rgb(var(--void-950))", boxShadow: "0 0 0 1.2vmax #ffc82e" }}
+                style={{ x: "-50%", y: "-50%", background: "rgb(var(--void-950))", boxShadow: "0 0 0 1.2cqmax #ffc82e" }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 16 }}
                 transition={{ duration: 1.1, ease: [0.7, 0, 0.3, 1] }}
@@ -403,7 +402,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: reduced ? 0 : 1.4 }}
-                    className={cn("font-serif", n === 0 ? "text-[clamp(1.75rem,8vh,3rem)] text-[#f4ecdd]" : "text-[clamp(1.1rem,4.5vh,1.6rem)] text-[#b2aa9d]")}
+                    className={cn("font-serif", n === 0 ? "text-[clamp(1.75rem,8cqh,3rem)] text-[#f4ecdd]" : "text-[clamp(1.1rem,4.5cqh,1.6rem)] text-[#b2aa9d]")}
                   >
                     {line}
                   </motion.p>
@@ -438,7 +437,6 @@ function ClipView({
   still,
   frozen,
   slowEnd,
-  muted,
   reduced,
   placeholderMs,
   speed,
@@ -452,7 +450,6 @@ function ClipView({
   still: string | null;
   frozen: boolean;
   slowEnd: boolean;
-  muted: boolean;
   reduced: boolean;
   placeholderMs: number;
   speed: number;

@@ -147,11 +147,47 @@ html {
   }
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   background: rgb(var(--void-950));
   color: rgb(var(--void-50));
-  min-height: 100dvh;
   transition: background-color 1.4s ease, color 1.4s ease;
+}
+
+/* ==========================================================================
+   The stage: always landscape. It is a size container, so layout uses cqw/cqh
+   (the stage's own width/height) instead of vw/vh. It is also the containing
+   block for fixed overlays (film, wake screen, sound chip), so they turn with it.
+   On a phone held upright the whole stage is drawn turned 90°: no "rotate your
+   phone" card, the story is already sideways.
+   ========================================================================== */
+.stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  container-type: size;
+  overflow: hidden;
+}
+.stage-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .stage {
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+  }
 }
 
 /* Printed-paper grain over everything. */
@@ -300,17 +336,3 @@ body::after {
   border: 2.5px solid rgb(var(--void-50));
 }
 
-/* ==========================================================================
-   Landscape only. In portrait, everything but the rotate card is hidden.
-   ========================================================================== */
-.orientation-guard {
-  display: none;
-}
-@media (orientation: portrait) {
-  .orientation-guard {
-    display: flex;
-  }
-  body > :not(.orientation-guard) {
-    display: none !important;
-  }
-}

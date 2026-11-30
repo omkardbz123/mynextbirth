@@ -30,10 +30,10 @@ export function LifestyleQuiz({ loading, error, onSubmit }: Props) {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl grid-cols-[1.25fr_1fr] items-center gap-6 px-6 sm:gap-12 sm:px-10">
-      <div className="space-y-[3vh]">
+      <div className="space-y-[3cqh]">
         <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="space-y-3">
           <p className="label-type inline-block rotate-1 bg-riso-pink/80 px-3 py-1 text-ink">The life you are leaving</p>
-          <h2 className="riso-title font-serif text-[clamp(1.75rem,7.5vh,3.5rem)] leading-[1.05] text-void-50">
+          <h2 className="riso-title font-serif text-[clamp(1.75rem,7.5cqh,3.5rem)] leading-[1.05] text-void-50">
             In a normal week, I eat…
           </h2>
         </motion.header>
@@ -51,10 +51,10 @@ export function LifestyleQuiz({ loading, error, onSubmit }: Props) {
         initial={{ opacity: 0, x: 16 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.4, duration: 0.7 }}
-        className="sheet space-y-[2.5vh] p-[clamp(1rem,3.5vh,2rem)]"
+        className="sheet space-y-[2.5cqh] p-[clamp(1rem,3.5cqh,2rem)]"
       >
         <fieldset className="space-y-3">
-          <legend className="mb-3 font-serif text-[clamp(1.1rem,4vh,1.6rem)] text-void-50">…and I am</legend>
+          <legend className="mb-3 font-serif text-[clamp(1.1rem,4cqh,1.6rem)] text-void-50">…and I am</legend>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Age range">
             {AGE_BRACKETS.map((a) => {
               const on = age === a.id;

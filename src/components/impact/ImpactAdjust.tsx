@@ -196,7 +196,7 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
 
       {!anyFood && (
         <header className="mb-5 space-y-3 text-center">
-          <h2 className="riso-title font-serif text-[clamp(1.75rem,8vh,3.5rem)] leading-tight text-void-50">Your fence is empty.</h2>
+          <h2 className="riso-title font-serif text-[clamp(1.75rem,8cqh,3.5rem)] leading-tight text-void-50">Your fence is empty.</h2>
           <p className="text-void-300">You told us you eat none of these. No one is waiting.</p>
         </header>
       )}
@@ -205,10 +205,10 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
         <div className="grid grid-cols-[1.45fr_1fr] items-start gap-6 sm:gap-10">
           <div className="space-y-3">
             <header className="space-y-1">
-              <h2 className="riso-title font-serif text-[clamp(1.3rem,5.5vh,2.6rem)] leading-tight text-void-50">
+              <h2 className="riso-title font-serif text-[clamp(1.3rem,5.5cqh,2.6rem)] leading-tight text-void-50">
                 They are waiting behind your fence.
               </h2>
-              <p className="text-[clamp(0.8rem,2.4vh,1rem)] text-void-300">
+              <p className="text-[clamp(0.8rem,2.4cqh,1rem)] text-void-300">
                 Every animal your plate needs for the rest of your life. About {years} years.
               </p>
             </header>
@@ -218,13 +218,13 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3 sm:p-5">
                 <div>
                   <p className="label-type text-void-300">Behind the fence</p>
-                  <Rolling value={totalNow} className="font-serif text-[clamp(1.75rem,7vh,3.75rem)] tabular-nums text-void-50" />
+                  <Rolling value={totalNow} className="font-serif text-[clamp(1.75rem,7cqh,3.75rem)] tabular-nums text-void-50" />
                 </div>
                 <div className="text-right">
                   <p className="label-type text-earth-vegan-light">Walking free</p>
                   <Rolling
                     value={released}
-                    className={cn("font-serif text-[clamp(1.75rem,7vh,3.75rem)] tabular-nums", hasChange ? "text-earth-vegan-light" : "text-void-500")}
+                    className={cn("font-serif text-[clamp(1.75rem,7cqh,3.75rem)] tabular-nums", hasChange ? "text-earth-vegan-light" : "text-void-500")}
                   />
                 </div>
               </div>
@@ -246,11 +246,11 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
             </ul>
           </div>
 
-          <section className="space-y-[1.6vh]">
+          <section className="space-y-[1.6cqh]">
             <p className="label-type inline-block -rotate-1 bg-riso-green px-3 py-1 text-paper [@media(max-height:520px)]:hidden">Your choice</p>
-            <h3 className="font-serif text-[clamp(1.2rem,4.8vh,2.2rem)] leading-tight text-void-50">Open the gate for 30 days?</h3>
+            <h3 className="font-serif text-[clamp(1.2rem,4.8cqh,2.2rem)] leading-tight text-void-50">Open the gate for 30 days?</h3>
 
-            <div className="grid gap-[1.4vh]" role="group" aria-label="Choose a change">
+            <div className="grid gap-[1.4cqh]" role="group" aria-label="Choose a change">
               {options.map(({ preset, target, frees }) => {
                 const on = picked === preset.id && sameServings(servings, target);
                 return (
@@ -265,18 +265,18 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
                     }}
                     aria-pressed={on}
                     className={cn(
-                      "flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-[clamp(0.3rem,1.4vh,0.9rem)] text-left transition-all disabled:opacity-40",
+                      "flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-[clamp(0.3rem,1.4cqh,0.9rem)] text-left transition-all disabled:opacity-40",
                       on
                         ? "-rotate-1 border-void-50 bg-riso-green text-paper shadow-stamp-sm"
                         : "border-void-50/50 bg-void-900 text-void-50 hover:border-void-50"
                     )}
                   >
                     <span>
-                      <span className="block font-serif text-[clamp(1rem,3.4vh,1.25rem)] leading-tight">{preset.label}</span>
+                      <span className="block font-serif text-[clamp(1rem,3.4cqh,1.25rem)] leading-tight">{preset.label}</span>
                       <span className={cn("block text-xs", on ? "text-paper/80" : "text-void-400")}>{preset.hint}</span>
                     </span>
                     <span className="text-right">
-                      <span className="block font-serif text-[clamp(1.2rem,4.4vh,1.9rem)] leading-none tabular-nums">{formatAnimals(frees)}</span>
+                      <span className="block font-serif text-[clamp(1.2rem,4.4cqh,1.9rem)] leading-none tabular-nums">{formatAnimals(frees)}</span>
                       <span className={cn("label-type block", on ? "text-paper/80" : "text-void-400")}>walk free</span>
                     </span>
                   </motion.button>
@@ -291,7 +291,7 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
                 onClick={() => void commit(true, servings)}
                 animate={hasChange && !saving && !reducedMotion ? { scale: [1, 1.03, 1] } : { scale: 1 }}
                 transition={{ duration: 1.8, repeat: hasChange ? Infinity : 0 }}
-                className="btn-stamp w-full px-6 py-[clamp(0.5rem,2.2vh,0.85rem)] text-base sm:text-lg"
+                className="btn-stamp w-full px-6 py-[clamp(0.5rem,2.2cqh,0.85rem)] text-base sm:text-lg"
               >
                 {celebrate ? "Opening the gate…" : hasChange ? `Open the gate for ${formatAnimals(released)}` : "Pick a change above"}
               </motion.button>

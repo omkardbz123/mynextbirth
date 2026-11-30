@@ -55,9 +55,9 @@ export function SpeciesReveal({ assigned, onContinue }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, filter: "blur(6px)" }}
             transition={{ duration: 0.8 }}
-            className="mx-auto max-w-3xl space-y-[5vh] text-center"
+            className="mx-auto max-w-3xl space-y-[5cqh] text-center"
           >
-            <h2 className="riso-title font-serif text-[clamp(1.9rem,9vh,4.5rem)] leading-[1.05] text-void-50">
+            <h2 className="riso-title font-serif text-[clamp(1.9rem,9cqh,4.5rem)] leading-[1.05] text-void-50">
               You don&apos;t get to choose
               <br />
               <span className="text-dawn-400">what</span> you are born as.
@@ -75,7 +75,7 @@ export function SpeciesReveal({ assigned, onContinue }: Props) {
             aria-live="polite"
           >
             {/* The life, in a round printed frame */}
-            <div className="relative mx-auto aspect-square w-full max-w-[min(100%,62vh)]">
+            <div className="relative mx-auto aspect-square w-full max-w-[min(100%,62cqh)]">
               <motion.div
                 className="absolute inset-0 rounded-full border-[3px] border-[#171513] bg-[#ece4d2]"
                 animate={phase === "revealed" ? { scale: [1, 1.04, 1] } : { rotate: i * 12 }}
@@ -104,11 +104,11 @@ export function SpeciesReveal({ assigned, onContinue }: Props) {
               </svg>
             </div>
 
-            <div className="space-y-[3vh]">
+            <div className="space-y-[3cqh]">
               {phase === "revealed" ? (
-                <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6, duration: 0.9 }} className="space-y-[3vh]">
+                <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6, duration: 0.9 }} className="space-y-[3cqh]">
                   <p className="label-type text-dawn-300">I am born as</p>
-                  <h2 className="riso-title font-serif text-[clamp(1.75rem,8vh,4rem)] leading-[1.05] text-void-50">{assigned.title}</h2>
+                  <h2 className="riso-title font-serif text-[clamp(1.75rem,8cqh,4rem)] leading-[1.05] text-void-50">{assigned.title}</h2>
                   <motion.button
                     type="button"
                     onClick={onContinue}

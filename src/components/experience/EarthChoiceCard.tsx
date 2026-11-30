@@ -95,12 +95,12 @@ export function EarthChoiceCard({ earth, title, description, disabled, onSelect 
         "disabled:cursor-wait disabled:opacity-70"
       )}
     >
-      <div className="h-[clamp(6rem,29vh,17rem)] w-full border-b-2 border-void-50">
+      <div className="h-[clamp(6rem,29cqh,17rem)] w-full border-b-2 border-void-50">
         <Vignette earth={earth} />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-[clamp(0.6rem,2.4vh,1.5rem)]">
-        <h3 className="font-serif text-[clamp(1.15rem,4.2vh,1.9rem)] leading-tight text-void-50">{title}</h3>
-        <p className="text-[clamp(0.8rem,2.4vh,1rem)] leading-snug text-void-300">{description}</p>
+      <div className="flex flex-1 flex-col gap-1 p-[clamp(0.6rem,2.4cqh,1.5rem)]">
+        <h3 className="font-serif text-[clamp(1.15rem,4.2cqh,1.9rem)] leading-tight text-void-50">{title}</h3>
+        <p className="text-[clamp(0.8rem,2.4cqh,1rem)] leading-snug text-void-300">{description}</p>
         <span
           className={cn(
             "label-type mt-auto inline-flex w-fit items-center gap-2 rounded-full border-2 border-void-50 px-3 py-1 text-void-50 transition-colors",

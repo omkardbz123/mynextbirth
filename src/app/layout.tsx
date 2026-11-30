@@ -3,7 +3,6 @@ import { Karla, Young_Serif, Courier_Prime } from "next/font/google";
 import "./globals.css";
 import { getPublicSiteUrl, getSiteName } from "@/lib/env";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
-import { OrientationGuard } from "@/components/atmosphere/OrientationGuard";
 import { Soundtrack } from "@/components/atmosphere/Soundtrack";
 
 /** Body: a warm, slightly quirky grotesque. */
@@ -76,10 +75,12 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dawn">
       <body className={`${body.variable} ${display.variable} ${type.variable} font-sans antialiased`}>
-        <OrientationGuard />
-        <Soundtrack />
-        {children}
-        <ConsentAnalytics />
+        {/* The stage is always landscape: on a phone held upright it is drawn turned sideways. */}
+        <div id="stage" className="stage">
+          <div id="stage-scroll" className="stage-scroll">{children}</div>
+          <Soundtrack />
+          <ConsentAnalytics />
+        </div>
       </body>
     </html>
   );

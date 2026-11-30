@@ -9,15 +9,15 @@ type Blob = { c: string; size: string; x: string; y: string; delay: number; o?: 
 /** Overlapping spot-ink circles, printed with multiply like a risograph. */
 const BLOBS: Record<"dawn" | "bloom", Blob[]> = {
   dawn: [
-    { c: "--riso-yellow", size: "38vmax", x: "62%", y: "-12%", delay: 0 },
-    { c: "--riso-pink", size: "30vmax", x: "-8%", y: "48%", delay: -6, o: 0.55 },
-    { c: "--riso-blue", size: "22vmax", x: "80%", y: "62%", delay: -11, o: 0.45 },
-    { c: "--riso-green", size: "12vmax", x: "18%", y: "-6%", delay: -3, o: 0.5 },
+    { c: "--riso-yellow", size: "38cqmax", x: "62%", y: "-12%", delay: 0 },
+    { c: "--riso-pink", size: "30cqmax", x: "-8%", y: "48%", delay: -6, o: 0.55 },
+    { c: "--riso-blue", size: "22cqmax", x: "80%", y: "62%", delay: -11, o: 0.45 },
+    { c: "--riso-green", size: "12cqmax", x: "18%", y: "-6%", delay: -3, o: 0.5 },
   ],
   bloom: [
-    { c: "--riso-yellow", size: "34vmax", x: "64%", y: "-14%", delay: 0 },
-    { c: "--riso-green", size: "40vmax", x: "-12%", y: "55%", delay: -5, o: 0.5 },
-    { c: "--riso-blue", size: "18vmax", x: "82%", y: "66%", delay: -9, o: 0.35 },
+    { c: "--riso-yellow", size: "34cqmax", x: "64%", y: "-14%", delay: 0 },
+    { c: "--riso-green", size: "40cqmax", x: "-12%", y: "55%", delay: -5, o: 0.5 },
+    { c: "--riso-blue", size: "18cqmax", x: "82%", y: "66%", delay: -9, o: 0.35 },
   ],
 };
 
@@ -62,7 +62,7 @@ export function PaperSky({ mood }: { mood: Mood }) {
               />
             ))}
             {/* An orbit, like a pencil line on the print. */}
-            <svg className="absolute left-1/2 top-1/2 h-[120vmax] w-[120vmax] -translate-x-1/2 -translate-y-1/2 animate-spin-slow opacity-25">
+            <svg className="absolute left-1/2 top-1/2 h-[120cqmax] w-[120cqmax] -translate-x-1/2 -translate-y-1/2 animate-spin-slow opacity-25">
               <circle cx="50%" cy="50%" r="34%" fill="none" style={{ stroke: "rgb(var(--ink))" }} strokeWidth="1.5" strokeDasharray="2 14" />
               <circle cx="50%" cy="50%" r="44%" fill="none" style={{ stroke: "rgb(var(--ink))" }} strokeWidth="1" strokeDasharray="1 22" />
             </svg>
@@ -88,7 +88,7 @@ export function PaperSky({ mood }: { mood: Mood }) {
           >
             {/* One weak lamp overhead, and dust hanging in its light. */}
             <span
-              className="absolute left-1/2 top-[-30vmax] h-[60vmax] w-[60vmax] -translate-x-1/2 rounded-full"
+              className="absolute left-1/2 top-[-30cqmax] h-[60cqmax] w-[60cqmax] -translate-x-1/2 rounded-full"
               style={{ background: "radial-gradient(circle, rgb(var(--dawn-500) / 0.16) 0%, transparent 65%)" }}
             />
             {SPARKS.map((s, i) => (

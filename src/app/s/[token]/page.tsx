@@ -42,7 +42,7 @@ export default async function ShareLanding({ params }: Params) {
   const released = c.animalsReleased;
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-void-950 px-4 py-16 text-void-50">
+    <main className="flex min-h-[100cqh] items-center justify-center bg-void-950 px-4 py-16 text-void-50">
       <ShareVisitBeacon token={token} />
       <div className="mx-auto max-w-xl space-y-8 text-center animate-fade-up">
         <p className="text-sm uppercase tracking-[0.3em] text-dawn-400/80">An invitation</p>

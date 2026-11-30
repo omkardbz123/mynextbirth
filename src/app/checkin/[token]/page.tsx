@@ -17,7 +17,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ token:
   const data = await getCheckin(token).catch(() => null);
   if (!data) notFound();
   return (
-    <main className="min-h-[100dvh] bg-void-950 px-4 py-16 text-void-50">
+    <main className="min-h-[100cqh] bg-void-950 px-4 py-16 text-void-50">
       <CheckinForm token={token} data={data} />
     </main>
   );

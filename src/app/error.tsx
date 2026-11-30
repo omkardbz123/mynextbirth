@@ -8,7 +8,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-void-950 px-4 text-center text-void-100">
+    <div className="flex min-h-[100cqh] flex-col items-center justify-center bg-void-950 px-4 text-center text-void-100">
       <h1 className="font-serif text-3xl">Something went wrong</h1>
       <p className="mt-3 max-w-md text-void-400">
         The experience hit an unexpected error. You can try again without losing

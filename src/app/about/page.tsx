@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-[100dvh] bg-void-950 text-void-100">
+    <div className="min-h-[100cqh] bg-void-950 text-void-100">
       <div className="mx-auto max-w-2xl px-4 py-16">
         <Link
           href="/"

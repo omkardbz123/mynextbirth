@@ -69,7 +69,7 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
 
   return (
     <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_1.1fr] items-start gap-6 px-6 animate-fade-up sm:gap-12 sm:px-10">
-      <div className="space-y-[3vh]">
+      <div className="space-y-[3cqh]">
       <header className="space-y-3">
         {reduced ? (
           <>
@@ -78,14 +78,14 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
               initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 1.2 }}
-              className="riso-title font-serif text-[clamp(3.5rem,20vh,9rem)] leading-none tabular-nums text-earth-vegan-light"
+              className="riso-title font-serif text-[clamp(3.5rem,20cqh,9rem)] leading-none tabular-nums text-earth-vegan-light"
             >
               {formatAnimals(released)}
             </motion.p>
-            <h2 className="font-serif text-[clamp(1.3rem,5vh,2.4rem)] leading-tight text-void-50">lives walked out of your gate.</h2>
+            <h2 className="font-serif text-[clamp(1.3rem,5cqh,2.4rem)] leading-tight text-void-50">lives walked out of your gate.</h2>
           </>
         ) : (
-          <h2 className="riso-title font-serif text-[clamp(1.75rem,8vh,3.5rem)] leading-tight text-void-50">Thank you for living this life.</h2>
+          <h2 className="riso-title font-serif text-[clamp(1.75rem,8cqh,3.5rem)] leading-tight text-void-50">Thank you for living this life.</h2>
         )}
         {reduced && changes.length > 0 && (
           <ul className="space-y-1 text-sm text-void-300">

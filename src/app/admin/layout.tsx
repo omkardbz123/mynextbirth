@@ -12,7 +12,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-[100dvh] bg-void-950 text-void-100">
+    <div className="min-h-[100cqh] bg-void-950 text-void-100">
       <header className="border-b border-white/10 px-4 py-4">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <span className="text-sm tracking-widest text-void-400">

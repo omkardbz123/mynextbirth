@@ -119,7 +119,7 @@ export function JourneyExperience() {
 
   // Each phase starts at the top of the page.
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    document.getElementById("stage-scroll")?.scrollTo({ top: 0 });
   }, [phase]);
 
   // Colour follows the story: bright before birth, drained in the world as it is,
@@ -301,7 +301,7 @@ export function JourneyExperience() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden text-void-50">
+    <div className="relative min-h-[100cqh] overflow-x-hidden text-void-50">
       <PaperSky mood={mood} />
 
       <a
@@ -331,11 +331,11 @@ export function JourneyExperience() {
 
       <main
         id="main"
-        className="relative z-10 flex min-h-[100dvh] flex-col justify-center px-[max(0px,env(safe-area-inset-left))] py-14 sm:py-20"
+        className="relative z-10 flex min-h-[100cqh] flex-col justify-center px-[max(0px,env(safe-area-inset-left))] py-14 sm:py-20"
       >
         {phase === "intro" && (
           <div className="mx-auto grid w-full max-w-6xl grid-cols-[1.15fr_1fr] items-center gap-4 px-6 sm:gap-10 sm:px-10">
-            <div className="space-y-[3vh]">
+            <div className="space-y-[3cqh]">
               <motion.p
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -348,7 +348,7 @@ export function JourneyExperience() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2, delay: 0.2 }}
-                className="riso-title font-serif text-[clamp(2rem,9.5vh,5.25rem)] leading-[1.02] text-void-50"
+                className="riso-title font-serif text-[clamp(2rem,9.5cqh,5.25rem)] leading-[1.02] text-void-50"
               >
                 Your next life is about to begin.
               </motion.h1>
@@ -356,7 +356,7 @@ export function JourneyExperience() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.9, duration: 1 }}
-                className="max-w-md text-[clamp(1rem,3.2vh,1.3rem)] leading-snug text-void-200"
+                className="max-w-md text-[clamp(1rem,3.2cqh,1.3rem)] leading-snug text-void-200"
               >
                 You get to choose the world you&apos;re born into. Not what you&apos;re born as.
               </motion.p>
@@ -396,7 +396,7 @@ export function JourneyExperience() {
               initial={{ opacity: 0, scale: 0.9, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 1.6, ease: "easeOut" }}
-              className="mx-auto aspect-square w-full max-w-[min(100%,72vh)]"
+              className="mx-auto aspect-square w-full max-w-[min(100%,72cqh)]"
             >
               <UnbornOrbit />
             </motion.div>
@@ -404,14 +404,14 @@ export function JourneyExperience() {
         )}
 
         {phase === "choice" && (
-          <div className="mx-auto w-full max-w-6xl space-y-[3.5vh] px-6 sm:px-10">
+          <div className="mx-auto w-full max-w-6xl space-y-[3.5cqh] px-6 sm:px-10">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
               className="flex items-end justify-between gap-6"
             >
-              <h2 className="riso-title font-serif text-[clamp(1.75rem,7vh,3.5rem)] leading-none text-void-50">
+              <h2 className="riso-title font-serif text-[clamp(1.75rem,7cqh,3.5rem)] leading-none text-void-50">
                 Where will you be born?
               </h2>
               <p className="label-type hidden max-w-[16rem] text-right text-void-400 sm:block">
