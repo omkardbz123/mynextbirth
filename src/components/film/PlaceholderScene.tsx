@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import type { FilmClip } from "@/content/film/types";
 import { Backdrop, Barrier, ENV, H, ShopCounter, W, rand } from "@/components/game/SceneArt";
 import { Sprite, SpriteDefs, type SpriteKind } from "@/components/game/sprites";
+import { Doodle } from "@/components/doodles/Doodle";
 
-const HERO = "#f9c784";
 const CROWD_CHICK = "#d9c27a";
 const CROWD_BIRD = "#cfc9de";
 
@@ -225,12 +225,13 @@ export function PlaceholderScene({ clip, still }: { clip: FilmClip; still: boole
       {p.neighbour && (
         // On her side, feet out: the bird that stopped moving
         <g transform={`translate(${heroX + heroSize * 0.95} ${heroY - 4}) rotate(-80)`}>
-          <Sprite kind="broiler" size={heroSize * 0.95} color="#c9c3d6" strokeWidth={2.6} />
+          <Doodle kind="broiler" size={heroSize * 0.95} muted />
         </g>
       )}
       {p.hero && !p.pov && (
+        // Me: the one coloured doodle in a crowd of line drawings
         <g transform={`translate(${heroX} ${heroY})${p.heroLying ? " scale(1 0.62)" : ""}`}>
-          <Sprite kind={p.hero} size={heroSize} color={HERO} strokeWidth={3} glow />
+          <Doodle kind={p.hero} size={heroSize} />
         </g>
       )}
       {p.crowd === "cage" && <CageFront />}

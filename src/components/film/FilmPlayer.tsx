@@ -9,6 +9,8 @@ import type { FilmGame } from "@/content/film/types";
 import { PlaceholderScene } from "./PlaceholderScene";
 import { CageGame, CrowdGame, WalkGame, type Camera } from "./games";
 import { cn } from "@/lib/utils";
+import { sfx } from "@/lib/sfx";
+import { playNarration, setNarrationMuted, stopNarration } from "@/lib/narration";
 
 type Props = {
   film: Film;
@@ -81,6 +83,31 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
   const [chapterShown, setChapterShown] = useState<string | null>(null);
   const [endingIdx, setEndingIdx] = useState(0);
   const [stills, setStills] = useState<Record<string, string>>({});
+  const [waking, setWaking] = useState(false);
+  // Into the film with a breath of air.
+  useEffect(() => {
+    sfx.whoosh();
+    // Music steps back while the film plays, so the narration sits on top.
+    window.dispatchEvent(new CustomEvent("mnb-duck", { detail: true }));
+    return () => {
+      stopNarration();
+      window.dispatchEvent(new CustomEvent("mnb-duck", { detail: false }));
+    };
+  }, []);
+
+  // The bird speaks each clip's line, half a second in.
+  useEffect(() => {
+    if (!available || phase !== "film" || step.kind !== "clip") return;
+    playNarration(step.id, { delay: (i === 0 ? 2400 : 500) / speed, rate: speed, muted });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per clip
+  }, [i, available, phase]);
+  useEffect(() => setNarrationMuted(muted), [muted]);
+
+  // Ending lines on black are spoken too.
+  useEffect(() => {
+    if (phase === "ending") playNarration(`end${endingIdx + 1}`, { delay: 300, muted });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, endingIdx]);
   const shakeX = useMotionValue(0);
   const camY = useMotionValue(0);
   const camScale = useMotionValue(1);
@@ -176,21 +203,28 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
   }, [phase, endingIdx, film.ending.length, reduced, speed]);
 
   const caption = step.kind === "clip" ? step.caption : null;
+  // Colour drains out of the picture as the life goes on.
+  const drain = steps.length > 1 ? i / (steps.length - 1) : 0;
+  const chip =
+    "rounded-full border border-[#f4ecdd]/35 bg-[#171513] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#e6dfd1] transition-colors hover:border-[#f4ecdd] focus-visible:outline-none";
 
   return (
     <div className="fixed inset-0 z-40 select-none overflow-hidden bg-black text-void-50" role="region" aria-label={`Your life as a ${film.name.toLowerCase()}`}>
       {!available ? (
         <div className="flex h-full flex-col items-center justify-center gap-4">
           <motion.div
-            className="h-16 w-16 rounded-full bg-[radial-gradient(circle,rgba(249,199,132,0.6),transparent_70%)]"
-            animate={{ scale: [1, 1.25, 1], opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 1.1, repeat: Infinity }}
+            className="h-14 w-14 rounded-full border-2 border-[#f4ecdd] bg-[#de8c32]"
+            animate={{ scale: [1, 0.15, 1] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
           />
-          <p className="text-xs uppercase tracking-[0.3em] text-void-400">Opening my eyes</p>
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-[#b2aa9d]">Opening my eyes</p>
         </div>
       ) : (
         <>
-          <motion.div className="absolute inset-0" style={{ x: shakeX, y: camY, scale: camScale, rotate: camRotate }}>
+          <motion.div
+            className="absolute inset-0 transition-[filter] duration-[2500ms]"
+            style={{ x: shakeX, y: camY, scale: camScale, rotate: camRotate, filter: reduced ? undefined : `saturate(${(1 - drain * 0.85).toFixed(2)}) contrast(${(1 + drain * 0.08).toFixed(2)})` }}
+          >
             <AnimatePresence initial={false}>
               <motion.div
                 key={visual.id}
@@ -242,36 +276,30 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
           </AnimatePresence>
 
           {/* HUD */}
-          <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 sm:p-6">
-            <div className="leading-tight">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-dawn-300/80">Me · {film.name}</p>
-              {chapter && <p className="font-serif text-lg text-void-50/90">{chapter}</p>}
+          <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between px-[max(1rem,env(safe-area-inset-left))] py-3 sm:p-6">
+            <div className="flex items-center gap-3 leading-tight">
+              <span className="label-type -rotate-2 bg-[#de8c32] px-2.5 py-1 text-[#171513]">Me · {film.name}</span>
+              {chapter && <p className="font-serif text-lg text-[#f4ecdd]">{chapter}</p>}
             </div>
             <div className="flex items-center gap-2">
-            {visual.hard && phase === "film" && (
-              <span className="hidden rounded-full bg-black/40 px-3 py-2 text-[11px] text-void-300 backdrop-blur-md sm:inline">Hard moment</span>
-            )}
-            <button
-              type="button"
-              onClick={cycleSpeed}
-              aria-label={`Playback speed ${speed}×. Change speed`}
-              className="rounded-full bg-black/40 px-4 py-2 text-xs tabular-nums text-void-200 backdrop-blur-md transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300"
-            >
-              {speed}×
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMuted((m) => !m);
-                setSoundBlocked(false);
-              }}
-              className={cn(
-                "rounded-full px-4 py-2 text-xs backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300",
-                soundBlocked ? "bg-dawn-500 text-void-950" : "bg-black/40 text-void-200 hover:text-white"
+              {visual.hard && phase === "film" && (
+                <span className="hidden rounded-full bg-[#8c2f24] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f4ecdd] sm:inline">
+                  Hard moment
+                </span>
               )}
-            >
-              {soundBlocked ? "Tap for sound" : muted ? "Sound off" : "Sound on"}
-            </button>
+              <button type="button" onClick={cycleSpeed} aria-label={`Playback speed ${speed}×. Change speed`} className={cn(chip, "tabular-nums")}>
+                {speed}×
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMuted((m) => !m);
+                  setSoundBlocked(false);
+                }}
+                className={cn(chip, soundBlocked && "border-[#171513] bg-[#de8c32] text-[#171513]")}
+              >
+                {soundBlocked ? "Tap for sound" : muted ? "Sound off" : "Sound on"}
+              </button>
             </div>
           </div>
 
@@ -284,7 +312,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                 animate={{ opacity: 1, letterSpacing: "0.2em" }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduced ? 0 : 1.2 }}
-                className="pointer-events-none absolute inset-x-0 top-[38%] text-center font-serif text-5xl uppercase text-white/90 drop-shadow-[0_2px_20px_rgba(0,0,0,0.8)] sm:text-7xl"
+                className="pointer-events-none absolute inset-x-0 top-[36%] text-center font-serif text-[clamp(2.5rem,14vh,6rem)] uppercase text-[#f4ecdd] [text-shadow:0.05em_0.04em_0_rgb(222_140_50/0.7)]"
               >
                 {chapterShown}
               </motion.p>
@@ -292,7 +320,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
           </AnimatePresence>
 
           {/* Caption */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
             <AnimatePresence mode="wait">
               {caption && phase === "film" && (
                 <motion.p
@@ -301,10 +329,13 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduced ? 0 : 0.6 / speed, delay: reduced ? 0 : 0.3 / speed }}
-                  className="mx-auto max-w-3xl font-serif text-2xl leading-snug text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-3xl"
+                  className="mx-auto max-w-3xl font-serif text-[clamp(1.05rem,4.6vh,1.9rem)] leading-[1.6]"
                   aria-live="polite"
                 >
-                  {caption}
+                  {/* A printed paper subtitle strip */}
+                  <span className="bg-[#f4ecdd] px-3 py-1 text-[#1f2340] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+                    {caption}
+                  </span>
                 </motion.p>
               )}
             </AnimatePresence>
@@ -318,6 +349,43 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
               {game.game === "cage" && <CageGame camera={camera} reduced={reduced} idleMs={timings.idleMs} onDone={finishGame} />}
             </div>
           )}
+
+          {/* Into the film: the eyes open (twice, like waking). */}
+          {!reduced && (
+            <>
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-[-10%] top-0 z-30 h-[52%] rounded-b-[50%] bg-black"
+                initial={{ y: "0%" }}
+                animate={{ y: ["0%", "-55%", "-20%", "-110%"] }}
+                transition={{ duration: 2.4, times: [0, 0.35, 0.55, 1], ease: "easeInOut" }}
+              />
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-[-10%] bottom-0 z-30 h-[52%] rounded-t-[50%] bg-black"
+                initial={{ y: "0%" }}
+                animate={{ y: ["0%", "55%", "20%", "110%"] }}
+                transition={{ duration: 2.4, times: [0, 0.35, 0.55, 1], ease: "easeInOut" }}
+              />
+            </>
+          )}
+
+          {/* Out of the film: paper floods back in from the button */}
+          <AnimatePresence>
+            {waking && (
+              <motion.div
+                key="wake"
+                aria-hidden
+                className="pointer-events-none absolute left-1/2 top-[62%] z-50 h-[10vmax] w-[10vmax] rounded-full"
+                // A ring of light that opens onto the page behind, in that page's own colour.
+                style={{ x: "-50%", y: "-50%", background: "rgb(var(--void-950))", boxShadow: "0 0 0 1.2vmax #ffc82e" }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 16 }}
+                transition={{ duration: 1.1, ease: [0.7, 0, 0.3, 1] }}
+                onAnimationComplete={onDone}
+              />
+            )}
+          </AnimatePresence>
 
           {/* Ending */}
           <AnimatePresence>
@@ -335,7 +403,7 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: reduced ? 0 : 1.4 }}
-                    className={cn("font-serif", n === 0 ? "text-3xl text-void-50 sm:text-5xl" : "text-xl text-void-300 sm:text-2xl")}
+                    className={cn("font-serif", n === 0 ? "text-[clamp(1.75rem,8vh,3rem)] text-[#f4ecdd]" : "text-[clamp(1.1rem,4.5vh,1.6rem)] text-[#b2aa9d]")}
                   >
                     {line}
                   </motion.p>
@@ -346,8 +414,9 @@ export function FilmPlayer({ film, journeyPublicId, assigned, showEncounter, onE
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: reduced ? 0 : 2, duration: 1 }}
-                    onClick={onDone}
-                    className="mt-10 rounded-full border border-white/25 px-8 py-3 text-sm uppercase tracking-[0.25em] text-void-200 hover:border-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300"
+                    onClick={() => (reduced ? onDone() : setWaking(true))}
+                    disabled={waking}
+                    className="mt-8 rounded-full border-2 border-[#171513] bg-[#ffc82e] px-8 py-3 font-mono text-sm font-bold uppercase tracking-[0.25em] text-[#171513] shadow-[4px_4px_0_0_#f4ecdd] transition-transform hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none"
                   >
                     Wake up
                   </motion.button>
@@ -398,7 +467,8 @@ function ClipView({
   useEffect(() => {
     const v = ref.current;
     if (!available || !v) return;
-    v.muted = muted;
+    // The clips' own sound is never used: the film is carried by narration, music and effects.
+    v.muted = true;
     v.playbackRate = speed;
     v.play().catch(() => {
       onAutoplayBlocked();
@@ -407,10 +477,6 @@ function ClipView({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- start once per clip
   }, [available, clip.id]);
-
-  useEffect(() => {
-    if (ref.current) ref.current.muted = muted;
-  }, [muted]);
 
   const slowed = useRef(false);
   useEffect(() => {
@@ -434,6 +500,7 @@ function ClipView({
         <video
           ref={ref}
           src={clipUrl(film, clip)}
+          muted
           playsInline
           preload="auto"
           className="h-full w-full object-cover"

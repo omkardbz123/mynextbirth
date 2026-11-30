@@ -9,6 +9,7 @@ import { gameForLife, pickOrder } from "@/content/game";
 import type { GameAction, GameScene, Move } from "@/content/game/types";
 import { Backdrop, Barrier, ENV, H, W, crowdPositions, rand } from "./SceneArt";
 import { Sprite, SpriteDefs, type SpriteKind } from "./sprites";
+import { Doodle } from "@/components/doodles/Doodle";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -467,7 +468,7 @@ export function LifeGame({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-5">
         <div className="flex items-center gap-3 rounded-2xl bg-black/40 px-3 py-2 backdrop-blur-md">
           <svg width={44} height={30} viewBox="-30 -36 60 40" aria-hidden>
-            <Sprite kind={heroKind} size={48} color={HERO_COLOR} strokeWidth={1.8} />
+            <Doodle kind={heroKind} size={50} />
           </svg>
           <div className="leading-tight">
             <p className="text-[10px] uppercase tracking-[0.25em] text-dawn-300/80">Me · {game.name}</p>
@@ -618,7 +619,7 @@ export function LifeGame({
                       transition={pose === "rest" || reduced ? { duration: 0.5 } : { duration: spec.water ? 2.4 : 2, repeat: Infinity, ease: "easeInOut" }}
                       style={{ originY: 1 }}
                     >
-                      <Sprite kind={heroKind} size={HERO_SIZE * heroScale} color={HERO_COLOR} strokeWidth={3} glow flip={facing === -1} />
+                      <Doodle kind={heroKind} size={HERO_SIZE * heroScale} flip={facing === -1} />
                     </motion.g>
                     <AnimatePresence>
                       {rings

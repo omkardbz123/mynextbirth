@@ -3,7 +3,8 @@
 import { memo, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import type { AnimalKind } from "@/content/products";
-import { Sprite, SpriteDefs } from "@/components/game/sprites";
+import { SpriteDefs } from "@/components/game/sprites";
+import { Doodle } from "@/components/doodles/Doodle";
 import { rand } from "@/components/game/SceneArt";
 import { iconCount } from "@/lib/impact";
 
@@ -57,8 +58,9 @@ function layout(groups: FieldGroup[]) {
   return { icons: placed, size };
 }
 
-const PEN_COLOR = "#a9a2c4";
-const FREE_COLOR = "#cfe8d6";
+// Theme colours (CSS variables only work through style, not SVG attributes).
+const INK = "rgb(var(--ink))";
+const spot = (n: string, a = 1) => `rgb(var(--riso-${n}) / ${a})`;
 
 const FieldIcon = memo(function FieldIcon({ icon, size, delay, reduced }: { icon: Icon; size: number; delay: number; reduced: boolean }) {
   // Keyframes are rebuilt only when the icon crosses the gate (stable across re-renders).
@@ -97,15 +99,9 @@ const FieldIcon = memo(function FieldIcon({ icon, size, delay, reduced }: { icon
             repeatCount="indefinite"
           />
         )}
-        <Sprite
-          kind={icon.kind}
-          size={size}
-          color={icon.free ? FREE_COLOR : PEN_COLOR}
-          strokeWidth={icon.free ? 2.2 : 1.8}
-          opacity={icon.free ? 1 : 0.75}
-          flip={flip}
-          glow={icon.free}
-        />
+        {/* Grey behind the fence; full colour once through the gate. */}
+        <Doodle kind={icon.kind} size={size} flip={flip} muted={!icon.free} />
+
       </g>
     </motion.g>
   );
@@ -128,42 +124,35 @@ export function GateField({ groups, progress, celebrate, reducedMotion = false }
     <svg viewBox={`0 0 ${VW} ${VH}`} className="h-auto w-full" role="img" aria-label="Your animals behind a fence, and a meadow beyond an open gate">
       <SpriteDefs />
       <defs>
-        <linearGradient id="gf-dusk" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0f0c1c" />
-          <stop offset="1" stopColor="#231c38" />
-        </linearGradient>
-        <linearGradient id="gf-dawn" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3a4a7a" />
-          <stop offset="0.7" stopColor="#c98a5a" />
-          <stop offset="1" stopColor="#f2c88a" />
-        </linearGradient>
         <radialGradient id="gf-burst" cx="0.82" cy="0.6" r="0.5">
-          <stop offset="0" stopColor="#fdf8f0" stopOpacity="0.8" />
-          <stop offset="1" stopColor="#fdf8f0" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffc82e" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#ffc82e" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <rect width={VW} height={VH} fill="url(#gf-dusk)" />
-      <motion.rect width={VW} height={VH} fill="url(#gf-dawn)" animate={{ opacity: 0.15 + p * 0.85 }} transition={{ duration: 1.6 }} />
-      <motion.circle cx={840} cy={330} r={58} fill="#fdf8f0" initial={false} animate={{ cy: 330 - p * 150, opacity: 0.15 + p * 0.65 }} transition={{ duration: 1.8 }} />
+      {/* Grey paper sky that warms up as animals walk free */}
+      <rect width={VW} height={VH} style={{ fill: "rgb(var(--void-800))" }} />
+      <motion.rect width={VW} height={VH} style={{ fill: spot("yellow", 0.55), mixBlendMode: "multiply" }} animate={{ opacity: 0.1 + p * 0.9 }} transition={{ duration: 1.6 }} />
+      <motion.circle cx={840} cy={330} r={62} style={{ fill: spot("yellow"), mixBlendMode: "multiply" }} initial={false} animate={{ cy: 330 - p * 150, opacity: 0.3 + p * 0.7 }} transition={{ duration: 1.8 }} />
+      <motion.circle cx={880} cy={300} r={38} style={{ fill: spot("pink", 0.6), mixBlendMode: "multiply" }} initial={false} animate={{ cy: 300 - p * 150, opacity: p * 0.9 }} transition={{ duration: 1.8 }} />
 
       {/* Meadow */}
-      <motion.path d="M620 330 Q760 290 1000 310 V540 H620 Z" fill="#2a4438" animate={{ opacity: 0.35 + p * 0.65 }} transition={{ duration: 1.6 }} />
+      <motion.path d="M620 330 Q760 290 1000 310 V540 H620 Z" style={{ fill: spot("green"), mixBlendMode: "multiply" }} animate={{ opacity: 0.25 + p * 0.75 }} transition={{ duration: 1.6 }} />
       {Array.from({ length: 26 }, (_, i) => (
         <motion.circle
           key={i}
           cx={650 + rand(i, 41) * 340}
           cy={340 + rand(i, 43) * 190}
-          r={2.5}
-          fill={["#f2d8b0", "#f0b7b0", "#fdf8f0"][i % 3]}
-          animate={{ opacity: p > rand(i, 47) * 0.8 ? 0.9 : 0 }}
+          r={4}
+          style={{ fill: spot(["yellow", "pink", "orange"][i % 3]!) }}
+          animate={{ opacity: p > rand(i, 47) * 0.8 ? 1 : 0 }}
           transition={{ duration: 1 }}
         />
       ))}
 
       {/* Pen floor and fence */}
-      <rect x={20} y={280} width={600} height={260} fill="#100d1a" />
-      <g stroke="#8b9bb4" strokeLinecap="round">
+      <rect x={20} y={280} width={600} height={260} style={{ fill: "rgb(var(--void-700))" }} />
+      <g style={{ stroke: INK }} strokeLinecap="round">
         <line x1={20} y1={280} x2={612} y2={280} strokeWidth={2} strokeOpacity={0.5} />
         <line x1={20} y1={300} x2={612} y2={300} strokeWidth={1.5} strokeOpacity={0.35} />
         {Array.from({ length: 9 }, (_, i) => (
@@ -179,17 +168,17 @@ export function GateField({ groups, progress, celebrate, reducedMotion = false }
       ))}
 
       {/* Front fence, then the boom gate */}
-      <g stroke="#8b9bb4" strokeLinecap="round" strokeOpacity={0.9}>
+      <g style={{ stroke: INK }} strokeLinecap="round" strokeOpacity={0.9}>
         <line x1={20} y1={520} x2={612} y2={520} strokeWidth={2.5} />
         {Array.from({ length: 9 }, (_, i) => (
           <line key={i} x1={20 + i * 74} y1={500} x2={20 + i * 74} y2={540} strokeWidth={4} />
         ))}
       </g>
       <motion.g style={{ originX: "612px", originY: "360px" }} animate={{ rotate: -82 * open }} transition={{ type: "spring", stiffness: 40, damping: 9 }}>
-        <rect x={606} y={360} width={12} height={92} rx={3} fill={open > 0 ? "#9bb8a8" : "#8b9bb4"} />
-        <line x1={612} y1={372} x2={612} y2={440} stroke="#0c0a14" strokeWidth={2} strokeDasharray="6 6" />
+        <rect x={606} y={360} width={12} height={92} rx={3} style={{ fill: open > 0 ? spot("green") : INK }} />
+        <line x1={612} y1={372} x2={612} y2={440} style={{ stroke: "rgb(var(--paper))" }} strokeWidth={2} strokeDasharray="6 6" />
       </motion.g>
-      <circle cx={612} cy={360} r={6} fill="#e8e6ef" />
+      <circle cx={612} cy={360} r={7} style={{ fill: spot("yellow"), stroke: INK }} strokeWidth={2} />
 
       {celebrate && (
         <motion.rect

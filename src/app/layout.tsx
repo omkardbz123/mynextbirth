@@ -1,22 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Literata, JetBrains_Mono } from "next/font/google";
+import { Karla, Young_Serif, Courier_Prime } from "next/font/google";
 import "./globals.css";
 import { getPublicSiteUrl, getSiteName } from "@/lib/env";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
+import { OrientationGuard } from "@/components/atmosphere/OrientationGuard";
+import { Soundtrack } from "@/components/atmosphere/Soundtrack";
 
-const inter = Inter({
-  variable: "--font-geist-sans",
+/** Body: a warm, slightly quirky grotesque. */
+const body = Karla({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
+/** Display: a storybook serif with soft, inky curves. */
+const display = Young_Serif({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: "400",
 });
 
-const literata = Literata({
-  variable: "--font-literata",
+/** Labels and captions: typewriter. */
+const type = Courier_Prime({
+  variable: "--font-type",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 const siteUrl = getPublicSiteUrl();
@@ -55,9 +62,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0a14",
+  themeColor: "#F4ECDD",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -66,10 +74,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${literata.variable} font-sans antialiased`}
-      >
+    <html lang="en" data-theme="dawn">
+      <body className={`${body.variable} ${display.variable} ${type.variable} font-sans antialiased`}>
+        <OrientationGuard />
+        <Soundtrack />
         {children}
         <ConsentAnalytics />
       </body>

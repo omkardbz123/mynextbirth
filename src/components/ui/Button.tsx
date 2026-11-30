@@ -6,16 +6,11 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost" | "earth-existing" | "earth-vegan";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-dawn-500/90 text-void-950 hover:bg-dawn-400 focus-visible:ring-dawn-300",
-  secondary:
-    "bg-white/10 text-void-50 hover:bg-white/15 border border-white/15 focus-visible:ring-void-300",
-  ghost:
-    "bg-transparent text-void-200 hover:bg-white/5 hover:text-white focus-visible:ring-void-400",
-  "earth-existing":
-    "bg-earth-existing-dark/80 text-void-50 border border-earth-existing-light/30 hover:border-earth-existing-light/60 hover:bg-earth-existing-dark focus-visible:ring-earth-existing-light",
-  "earth-vegan":
-    "bg-earth-vegan-dark/80 text-void-50 border border-earth-vegan-light/30 hover:border-earth-vegan-light/60 hover:bg-earth-vegan-dark focus-visible:ring-earth-vegan-light",
+  primary: "btn-stamp",
+  secondary: "btn-line",
+  ghost: "bg-transparent font-bold text-void-200 underline decoration-2 underline-offset-4 hover:text-void-50",
+  "earth-existing": "btn-line",
+  "earth-vegan": "btn-stamp",
 };
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -30,8 +25,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(
         ref={ref}
         disabled={disabled}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-300",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-void-950",
+          "inline-flex items-center justify-center gap-2 rounded-full font-bold",
           "disabled:pointer-events-none disabled:opacity-50",
           size === "sm" && "px-4 py-2 text-sm",
           size === "md" && "px-6 py-3 text-base",

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Starfield } from "@/components/atmosphere/Starfield";
+import { PaperSky, type Mood } from "@/components/atmosphere/PaperSky";
+import { UnbornOrbit } from "./UnbornOrbit";
+import { enterLandscape } from "@/lib/landscape";
 import { motion } from "framer-motion";
 import { EarthChoiceCard } from "./EarthChoiceCard";
 import { SpeciesReveal } from "./SpeciesReveal";
@@ -56,7 +58,7 @@ export function JourneyExperience() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [publicId, setPublicId] = useState<string | null>(null);
   const [assigned, setAssigned] = useState<AssignedLife | null>(null);
-  const [, setInitialEarth] = useState<EarthType | null>(null);
+  const [initialEarth, setInitialEarth] = useState<EarthType | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resumable, setResumable] = useState<ResumableJourney | null>(null);
@@ -120,7 +122,23 @@ export function JourneyExperience() {
     window.scrollTo({ top: 0 });
   }, [phase]);
 
+  // Colour follows the story: bright before birth, drained in the world as it is,
+  // green in a world without farms, and back to paper when you wake up.
+  const mood: Mood =
+    phase === "reveal" || phase === "life"
+      ? initialEarth === "VEGAN" && phase === "reveal"
+        ? "bloom"
+        : "dusk"
+      : "dawn";
+  useEffect(() => {
+    document.documentElement.dataset.theme = mood;
+    return () => {
+      document.documentElement.dataset.theme = "dawn";
+    };
+  }, [mood]);
+
   const begin = useCallback(async () => {
+    void enterLandscape();
     setLoading(true);
     setError(null);
     // Starting over abandons any previous incomplete journey in this browser.
@@ -170,6 +188,7 @@ export function JourneyExperience() {
 
   const continueJourney = useCallback(() => {
     if (!resumable) return;
+    void enterLandscape();
     setPublicId(resumable.publicId);
     setLifestyle(resumable.lifestyle);
     setContentVariant(resumable.contentVariant);
@@ -282,12 +301,8 @@ export function JourneyExperience() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-void-950 text-void-50">
-      <Starfield />
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(100,80,160,0.12)_0%,transparent_55%)]"
-        aria-hidden
-      />
+    <div className="relative min-h-[100dvh] overflow-x-hidden text-void-50">
+      <PaperSky mood={mood} />
 
       <a
         href="#main"
@@ -296,93 +311,121 @@ export function JourneyExperience() {
         Skip to content
       </a>
 
-      <header className={`absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-4 py-4 sm:px-6 ${phase === "life" ? "hidden" : ""}`}>
-        <span className="text-xs font-medium tracking-[0.2em] text-void-400">
-          MYNEXTBIRTH
+      <header
+        className={`absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-[max(1rem,env(safe-area-inset-left))] py-3 sm:px-8 sm:py-5 ${phase === "life" ? "hidden" : ""}`}
+      >
+        <span className="flex items-center gap-2 font-serif text-lg text-void-50">
+          <span className="inline-block h-3.5 w-3.5 rounded-full bg-riso-pink mix-blend-multiply" aria-hidden />
+          <span className="-ml-3.5 mr-1 inline-block h-3.5 w-3.5 translate-x-1.5 rounded-full bg-riso-yellow mix-blend-multiply" aria-hidden />
+          MyNextBirth
         </span>
-        <nav className="flex gap-3 text-xs text-void-400" aria-label="Secondary">
-          <Link href="/about" className="hover:text-void-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300 rounded">
+        <nav className="label-type flex gap-5 text-void-300" aria-label="Secondary">
+          <Link href="/about" className="rounded hover:text-void-50 hover:underline">
             About
           </Link>
-          <Link href="/privacy" className="hover:text-void-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300 rounded">
+          <Link href="/privacy" className="rounded hover:text-void-50 hover:underline">
             Privacy
           </Link>
         </nav>
       </header>
 
-      <main id="main" className="relative z-10 flex min-h-[100dvh] flex-col justify-center py-20">
+      <main
+        id="main"
+        className="relative z-10 flex min-h-[100dvh] flex-col justify-center px-[max(0px,env(safe-area-inset-left))] py-14 sm:py-20"
+      >
         {phase === "intro" && (
-          <div className="mx-auto max-w-2xl space-y-10 px-4 text-center">
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.4 }}
-              className="font-serif text-4xl leading-tight text-void-50 sm:text-6xl md:text-7xl"
-            >
-              Your next life
-              <br />
-              is about to begin.
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1, duration: 1.2 }}
-              className="text-lg text-void-300 sm:text-xl"
-            >
-              You get to choose the world you&apos;re born into.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.8, duration: 1 }}
-              className="flex flex-col items-center gap-3"
-            >
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => void begin()}
-                disabled={loading || checkingResume}
-                className="rounded-full bg-dawn-500 px-10 py-4 text-lg font-medium text-void-950 shadow-[0_0_60px_-10px_rgba(223,155,76,0.7)] hover:bg-dawn-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300 disabled:opacity-60"
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-[1.15fr_1fr] items-center gap-4 px-6 sm:gap-10 sm:px-10">
+            <div className="space-y-[3vh]">
+              <motion.p
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8 }}
+                className="label-type inline-block -rotate-2 bg-riso-yellow px-3 py-1 text-ink"
               >
-                {loading ? "…" : resumable ? "Start again" : "I’m ready"}
-              </motion.button>
-              {resumable && (
+                Before you were born
+              </motion.p>
+              <motion.h1
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.2, delay: 0.2 }}
+                className="riso-title font-serif text-[clamp(2rem,9.5vh,5.25rem)] leading-[1.02] text-void-50"
+              >
+                Your next life is about to begin.
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.9, duration: 1 }}
+                className="max-w-md text-[clamp(1rem,3.2vh,1.3rem)] leading-snug text-void-200"
+              >
+                You get to choose the world you&apos;re born into. Not what you&apos;re born as.
+              </motion.p>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.4, duration: 0.8 }}
+                className="flex flex-wrap items-center gap-x-5 gap-y-3"
+              >
                 <button
                   type="button"
-                  onClick={continueJourney}
-                  disabled={loading}
-                  className="text-sm text-void-400 underline-offset-4 hover:text-void-100 hover:underline"
+                  onClick={() => void begin()}
+                  disabled={loading || checkingResume}
+                  className="btn-stamp px-8 py-3 text-lg sm:px-10 sm:py-4"
                 >
-                  Continue where I left off
+                  {loading ? "…" : resumable ? "Start again" : "I’m ready"}
                 </button>
+                {resumable && (
+                  <button
+                    type="button"
+                    onClick={continueJourney}
+                    disabled={loading}
+                    className="text-sm font-bold text-void-200 underline decoration-2 underline-offset-4 hover:text-void-50"
+                  >
+                    Continue where I left off
+                  </button>
+                )}
+              </motion.div>
+              <p className="label-type text-void-400">About 6 minutes · anonymous · no sign-up</p>
+              {error && (
+                <p className="text-sm font-bold text-alert" role="alert">
+                  {error}
+                </p>
               )}
-              <p className="pt-4 text-xs text-void-500">About 6 minutes · anonymous · no sign-up</p>
+            </div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, rotate: -8 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 1.6, ease: "easeOut" }}
+              className="mx-auto aspect-square w-full max-w-[min(100%,72vh)]"
+            >
+              <UnbornOrbit />
             </motion.div>
-            {error && (
-              <p className="text-sm text-red-300" role="alert">
-                {error}
-              </p>
-            )}
           </div>
         )}
 
         {phase === "choice" && (
-          <div className="mx-auto w-full max-w-5xl space-y-8 px-4">
-            <motion.h2
+          <div className="mx-auto w-full max-w-6xl space-y-[3.5vh] px-6 sm:px-10">
+            <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9 }}
-              className="text-center font-serif text-3xl text-void-50 sm:text-5xl"
+              transition={{ duration: 0.8 }}
+              className="flex items-end justify-between gap-6"
             >
-              Where will you be born?
-            </motion.h2>
-            <div className="grid gap-5 md:grid-cols-2">
+              <h2 className="riso-title font-serif text-[clamp(1.75rem,7vh,3.5rem)] leading-none text-void-50">
+                Where will you be born?
+              </h2>
+              <p className="label-type hidden max-w-[16rem] text-right text-void-400 sm:block">
+                Choose a world. You won&apos;t know what you are until you get there.
+              </p>
+            </motion.div>
+            <div className="grid grid-cols-2 gap-4 sm:gap-8">
               {(["EXISTING", "VEGAN"] as const).map((earth, i) => (
                 <motion.div
                   key={earth}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + i * 0.2, duration: 0.8 }}
+                  className="h-full"
                 >
                   <EarthChoiceCard
                     earth={earth}
@@ -395,7 +438,7 @@ export function JourneyExperience() {
               ))}
             </div>
             {error && (
-              <p className="text-center text-sm text-red-300" role="alert">
+              <p className="text-center text-sm font-bold text-alert" role="alert">
                 {error}
               </p>
             )}

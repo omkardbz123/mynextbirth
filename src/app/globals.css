@@ -2,10 +2,131 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ==========================================================================
+   Themes — colour follows the story.
+   dawn  : before birth. Warm riso paper, bright spot inks.
+   dusk  : the world as it is. Colour drained to charcoal and shed-lamp amber.
+   bloom : a world without farms. Paper, green ink, sun.
+   Values are "R G B" triplets so Tailwind opacity modifiers work.
+   ========================================================================== */
+
+:root,
+[data-theme="dawn"] {
+  color-scheme: light;
+  --paper: 244 236 221;
+  --ink: 31 35 64;
+  --hi: 31 35 64;
+  --ink-shadow: 31 35 64;
+
+  --void-950: 244 236 221;
+  --void-900: 236 226 207;
+  --void-800: 225 212 189;
+  --void-700: 205 191 168;
+  --void-600: 168 156 140;
+  --void-500: 125 118 112;
+  --void-400: 96 92 98;
+  --void-300: 70 70 86;
+  --void-200: 53 55 76;
+  --void-100: 41 44 70;
+  --void-50: 31 35 64;
+
+  /* Accent: riso coral. Flipped: low numbers are dark (used as text). */
+  --dawn-50: 120 26 52;
+  --dawn-100: 140 32 60;
+  --dawn-200: 165 40 70;
+  --dawn-300: 190 50 80;
+  --dawn-400: 226 72 98;
+  --dawn-500: 239 90 111;
+  --dawn-600: 243 128 143;
+  --dawn-700: 247 168 177;
+  --dawn-800: 250 204 209;
+  --dawn-900: 252 228 230;
+  --dawn-950: 254 243 244;
+
+  --riso-pink: 255 72 176;
+  --riso-yellow: 255 200 46;
+  --riso-blue: 0 120 191;
+  --riso-green: 0 169 92;
+  --riso-orange: 255 108 47;
+
+  --alert: 190 40 50;
+  --existing-light: 90 106 132;
+  --existing: 70 84 108;
+  --existing-dark: 220 224 230;
+  --free: 0 128 80;
+  --free-soft: 210 234 214;
+
+  --grain-opacity: 0.22;
+  --grain-blend: multiply;
+}
+
+[data-theme="bloom"] {
+  color-scheme: light;
+  --paper: 236 240 218;
+  --void-950: 236 240 218;
+  --void-900: 226 232 204;
+  --void-800: 212 220 188;
+
+  --dawn-50: 10 70 40;
+  --dawn-100: 14 85 50;
+  --dawn-200: 18 105 60;
+  --dawn-300: 22 125 72;
+  --dawn-400: 10 150 85;
+  --dawn-500: 0 169 92;
+  --dawn-600: 70 190 125;
+  --dawn-700: 130 210 160;
+  --dawn-800: 185 230 200;
+  --dawn-900: 220 242 226;
+  --dawn-950: 238 248 240;
+}
+
+[data-theme="dusk"] {
   color-scheme: dark;
-  --background: #0c0a14;
-  --foreground: #f4f3f7;
+  --paper: 23 21 19;
+  --ink: 240 234 222;
+  --hi: 246 240 228;
+  --ink-shadow: 0 0 0;
+
+  --void-950: 23 21 19;
+  --void-900: 33 30 27;
+  --void-800: 47 43 39;
+  --void-700: 64 59 54;
+  --void-600: 90 84 77;
+  --void-500: 118 110 100;
+  --void-400: 148 140 128;
+  --void-300: 178 170 157;
+  --void-200: 206 198 184;
+  --void-100: 226 219 205;
+  --void-50: 240 234 222;
+
+  /* Accent: sodium shed-lamp amber. */
+  --dawn-50: 253 244 228;
+  --dawn-100: 250 230 196;
+  --dawn-200: 245 210 150;
+  --dawn-300: 238 186 105;
+  --dawn-400: 230 160 70;
+  --dawn-500: 222 140 50;
+  --dawn-600: 196 115 36;
+  --dawn-700: 160 90 30;
+  --dawn-800: 125 70 26;
+  --dawn-900: 95 54 22;
+  --dawn-950: 60 34 14;
+
+  --riso-pink: 196 110 120;
+  --riso-yellow: 222 170 70;
+  --riso-blue: 100 120 150;
+  --riso-green: 120 160 120;
+  --riso-orange: 222 140 50;
+
+  --alert: 240 140 130;
+  --existing-light: 139 155 180;
+  --existing: 90 106 132;
+  --existing-dark: 42 52 68;
+  --free: 155 200 170;
+  --free-soft: 32 58 44;
+
+  --grain-opacity: 0.12;
+  --grain-blend: screen;
 }
 
 html {
@@ -27,23 +148,34 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: rgb(var(--void-950));
+  color: rgb(var(--void-50));
   min-height: 100dvh;
+  transition: background-color 1.4s ease, color 1.4s ease;
+}
+
+/* Printed-paper grain over everything. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 ::selection {
-  background: rgba(214, 130, 46, 0.35);
-  color: #fff;
+  background: rgb(var(--riso-yellow) / 0.6);
+  color: rgb(var(--ink));
 }
 
-/* Visible focus for keyboard users when Tailwind ring not applied */
 :focus-visible {
-  outline: 2px solid rgba(233, 188, 126, 0.8);
-  outline-offset: 2px;
+  outline: 3px solid rgb(var(--riso-blue));
+  outline-offset: 3px;
 }
 
-/* Utility: not-sr-only when focused skip link */
 .focus\:not-sr-only:focus {
   position: absolute;
   width: auto;
@@ -55,36 +187,130 @@ body {
   white-space: normal;
 }
 
+@layer components {
+  /* Small typewriter label. */
+  .label-type {
+    @apply font-mono text-[11px] uppercase tracking-[0.22em];
+  }
+
+  /* Headline with a riso mis-registration: a second ink printed slightly off. */
+  .riso-title {
+    text-shadow: 0.045em 0.035em 0 rgb(var(--riso-pink) / 0.5);
+  }
+  [data-theme="dusk"] .riso-title {
+    text-shadow: 0.04em 0.03em 0 rgb(var(--dawn-700) / 0.45);
+  }
+
+  /* A printed button that presses into the paper. */
+  .btn-stamp {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-sans font-bold;
+    border: 2.5px solid rgb(var(--ink));
+    background: rgb(var(--riso-yellow));
+    color: rgb(var(--ink));
+    box-shadow: 4px 4px 0 0 rgb(var(--ink-shadow));
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s;
+  }
+  .btn-stamp:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 rgb(var(--ink-shadow));
+  }
+  .btn-stamp:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 0 rgb(var(--ink-shadow));
+  }
+  .btn-stamp:disabled {
+    background: rgb(var(--void-800));
+    color: rgb(var(--void-500));
+    border-color: rgb(var(--void-600));
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  [data-theme="dusk"] .btn-stamp {
+    background: rgb(var(--dawn-400));
+    color: rgb(23 21 19);
+    border-color: rgb(23 21 19);
+    box-shadow: 4px 4px 0 0 rgb(var(--dawn-800));
+  }
+  [data-theme="bloom"] .btn-stamp {
+    background: rgb(var(--riso-green));
+    color: rgb(var(--paper));
+  }
+
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-sans font-bold;
+    border: 2px solid rgb(var(--void-50));
+    color: rgb(var(--void-50));
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .btn-line:hover:not(:disabled) {
+    background: rgb(var(--void-50));
+    color: rgb(var(--void-950));
+  }
+
+  /* A sheet of printed paper sitting on the page. */
+  .sheet {
+    background: rgb(var(--void-900));
+    border: 2px solid rgb(var(--void-50));
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 0 rgb(var(--ink-shadow) / 0.9);
+  }
+  [data-theme="dusk"] .sheet {
+    border-color: rgb(var(--void-700));
+    box-shadow: 5px 5px 0 0 rgb(0 0 0 / 0.6);
+  }
+}
+
 /* Truck sway in the life game */
 @keyframes truck {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(2px); }
 }
 
-/* Range slider with a filled track (set --fill: 0–100%) */
+/* Range slider: an inked groove filled with accent (set --fill: 0–100%). */
 .range-fill {
   -webkit-appearance: none;
   appearance: none;
-  height: 10px;
+  height: 14px;
   border-radius: 999px;
-  background: linear-gradient(to right, #df9b4c 0%, #f2d8b0 var(--fill), rgba(255, 255, 255, 0.08) var(--fill));
+  border: 2px solid rgb(var(--void-50));
+  background: linear-gradient(
+    to right,
+    rgb(var(--dawn-500)) 0%,
+    rgb(var(--dawn-500)) var(--fill),
+    rgb(var(--void-950)) var(--fill)
+  );
   cursor: pointer;
 }
 .range-fill::-webkit-slider-thumb {
   -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(var(--riso-yellow));
+  border: 2.5px solid rgb(var(--void-50));
+  box-shadow: 2px 2px 0 0 rgb(var(--ink-shadow));
+  transition: transform 0.15s;
+}
+.range-fill:active::-webkit-slider-thumb { transform: scale(1.12); }
+.range-fill::-moz-range-thumb {
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: #fdf8f0;
-  border: 3px solid #df9b4c;
-  box-shadow: 0 0 0 6px rgba(223, 155, 76, 0.18);
-  transition: transform 0.15s;
+  background: rgb(var(--riso-yellow));
+  border: 2.5px solid rgb(var(--void-50));
 }
-.range-fill:active::-webkit-slider-thumb { transform: scale(1.15); }
-.range-fill::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: #fdf8f0;
-  border: 3px solid #df9b4c;
+
+/* ==========================================================================
+   Landscape only. In portrait, everything but the rotate card is hidden.
+   ========================================================================== */
+.orientation-guard {
+  display: none;
+}
+@media (orientation: portrait) {
+  .orientation-guard {
+    display: flex;
+  }
+  body > :not(.orientation-guard) {
+    display: none !important;
+  }
 }

@@ -68,25 +68,27 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
   const totals = commit?.impactTotals;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-12 px-4 pb-28 animate-fade-up">
-      <header className="space-y-4 text-center">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_1.1fr] items-start gap-6 px-6 animate-fade-up sm:gap-12 sm:px-10">
+      <div className="space-y-[3vh]">
+      <header className="space-y-3">
         {reduced ? (
           <>
+            <p className="label-type inline-block -rotate-2 bg-riso-green px-3 py-1 text-paper">The gate is open</p>
             <motion.p
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 1.2 }}
-              className="font-serif text-7xl tabular-nums text-earth-vegan-light drop-shadow-[0_0_40px_rgba(155,184,168,0.5)] sm:text-8xl"
+              className="riso-title font-serif text-[clamp(3.5rem,20vh,9rem)] leading-none tabular-nums text-earth-vegan-light"
             >
               {formatAnimals(released)}
             </motion.p>
-            <h2 className="font-serif text-2xl text-void-50 sm:text-4xl">lives walked out of your gate.</h2>
+            <h2 className="font-serif text-[clamp(1.3rem,5vh,2.4rem)] leading-tight text-void-50">lives walked out of your gate.</h2>
           </>
         ) : (
-          <h2 className="font-serif text-3xl text-void-50 sm:text-4xl">Thank you for living this life.</h2>
+          <h2 className="riso-title font-serif text-[clamp(1.75rem,8vh,3.5rem)] leading-tight text-void-50">Thank you for living this life.</h2>
         )}
         {reduced && changes.length > 0 && (
-          <ul className="mx-auto max-w-md space-y-1 text-sm text-void-300">
+          <ul className="space-y-1 text-sm text-void-300">
             {changes.map((c) => (
               <li key={c.product}>
                 {PRODUCT_BY_ID[c.product].label}: {c.from} → {c.to} {c.to === 1 ? "serving" : "servings"} a week
@@ -96,11 +98,33 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
         )}
       </header>
 
-      <section className="space-y-5 rounded-3xl border border-white/10 bg-void-900/50 p-6 text-center sm:p-8">
+      {totals && totals.commitmentsWithReduction > 0 && (
+        <p className="text-void-300">
+          Together, {totals.commitmentsWithReduction.toLocaleString("en")}{" "}
+          {totals.commitmentsWithReduction === 1 ? "person has" : "people have"} opened the gate for{" "}
+          <span className="font-bold text-earth-vegan-light">{formatAnimals(totals.animalsReleased)} animals</span>.
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="secondary" onClick={onRestart}>
+          Begin again
+        </Button>
+        <Link href="/method" className="label-type px-2 py-2 text-void-300 hover:text-void-50 hover:underline">
+          How we calculate
+        </Link>
+        <Link href="/privacy" className="label-type px-2 py-2 text-void-300 hover:text-void-50 hover:underline">
+          Privacy
+        </Link>
+      </div>
+      </div>
+
+      <div className="space-y-5">
+      <section className="sheet space-y-4 p-5 sm:p-7">
         <h3 className="font-serif text-2xl text-void-50">
           {reduced ? "Say it out loud" : "Invite someone"}
         </h3>
-        <p className="mx-auto max-w-lg text-sm text-void-400">
+        <p className="text-sm text-void-300">
           {reduced
             ? "People who share a commitment are more likely to keep it. Your link shows only the number of animals — nothing about you."
             : "Send this to someone who has never imagined their next birth."}
@@ -110,7 +134,7 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
           <img
             src={`/api/share/${commit.shareToken}/card`}
             alt={`Share card: I just opened the gate for ${formatAnimals(released)} animals.`}
-            className="mx-auto w-full max-w-md rounded-2xl border border-white/10"
+            className="w-full max-w-md rounded-xl border-2 border-void-50"
             width={1200}
             height={630}
           />
@@ -128,7 +152,7 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
       </section>
 
       {commit?.tryFor30Days && (
-        <section className="space-y-4 rounded-3xl border border-earth-vegan-light/20 bg-earth-vegan-dark/20 p-6 sm:p-8">
+        <section className="sheet space-y-4 bg-earth-vegan-dark p-5 sm:p-7">
           <h3 className="font-serif text-2xl text-void-50">Check in with yourself in 30 days</h3>
           <p className="text-sm text-void-300">
             We have no account and no email for you — so this link is how you come back. Keep it
@@ -145,30 +169,6 @@ export function ResultsView({ commit, initial, committed, contentVariant, onRest
         </section>
       )}
 
-      {totals && totals.commitmentsWithReduction > 0 && (
-        <p className="text-center text-void-300">
-          Together, {totals.commitmentsWithReduction.toLocaleString("en")}{" "}
-          {totals.commitmentsWithReduction === 1 ? "person has" : "people have"} opened the gate for{" "}
-          <span className="text-earth-vegan-light">{formatAnimals(totals.animalsReleased)} animals</span>.
-        </p>
-      )}
-
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button type="button" variant="secondary" onClick={onRestart}>
-          Begin again
-        </Button>
-        <Link
-          href="/method"
-          className="inline-flex items-center justify-center rounded-full px-6 py-3 text-base text-void-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300"
-        >
-          How we calculate
-        </Link>
-        <Link
-          href="/privacy"
-          className="inline-flex items-center justify-center rounded-full px-6 py-3 text-base text-void-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300"
-        >
-          Privacy
-        </Link>
       </div>
     </div>
   );

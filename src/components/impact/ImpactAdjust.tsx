@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, animate, motion } from "framer-motion";
 import { ServingsSlider } from "./ServingsSlider";
 import { GateField, type FieldGroup } from "./GateField";
-import { AnimalIcon } from "./AnimalIcon";
+import { DoodleIcon } from "@/components/doodles/Doodle";
 import {
   ANIMALS,
   ANIMAL_ORDER,
@@ -25,6 +25,8 @@ import {
 } from "@/lib/impact";
 import { apiCommit, apiExperienceEvent, type CommitResult } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
+import { sfx } from "@/lib/sfx";
+import { playNarration, stopNarration } from "@/lib/narration";
 
 type Props = {
   journeyPublicId: string;
@@ -38,7 +40,8 @@ type Servings = Record<ProductId, number>;
 
 const PRESETS: { id: string; label: string; hint: string; apply: (s: Servings) => Servings }[] = [
   { id: "one-less", label: "One less a week", hint: "of each", apply: (s) => mapServings(s, (v) => Math.max(0, v - 1)) },
-  { id: "halve", label: "Half as much", hint: "of everything", apply: (s) => mapServings(s, (v) => Math.floor(v / 2)) },
+  // To the nearest half serving: 1 a week becomes ½ (every other week), not 0.
+  { id: "halve", label: "Half as much", hint: "of everything", apply: (s) => mapServings(s, (v) => Math.round(v) / 2) },
   { id: "plant-based", label: "None at all", hint: "fully plant-based", apply: (s) => mapServings(s, () => 0) },
 ];
 
@@ -105,6 +108,17 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
   const anyFood = totalBefore >= 0.01;
   const hasChange = released > 0.005;
 
+  // Only options that free someone, and never two that come to the same plate
+  // (eating one a week, "one less" and "none at all" are the same choice: keep the clearer one).
+  const [picked, setPicked] = useState<string | null>(null);
+  const options = useMemo(() => {
+    const all = PRESETS.map((preset) => {
+      const target = preset.apply(start);
+      return { preset, target, frees: totalBefore - totalAnimals(animalsAffected(target, years)) };
+    }).filter((o) => o.frees > 0.005);
+    return all.filter((o, i) => !all.some((p, j) => j > i && sameServings(p.target, o.target)));
+  }, [start, years, totalBefore]);
+
   const groups: FieldGroup[] = useMemo(
     () =>
       ANIMAL_ORDER.filter((k) => before[k] >= 0.01).map((k) => ({
@@ -120,17 +134,21 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
     void apiExperienceEvent({ journeyPublicId, type: "IMPACT_VIEWED" });
   }, [journeyPublicId]);
 
-  // Wake-up beat: three short lines on black, then the field.
+  // Wake-up beat: three short lines on black, spoken, then the field.
   useEffect(() => {
-    if (wake >= WAKE.length) return;
-    const t = setTimeout(() => setWake((w) => w + 1), reducedMotion ? 400 : wake === WAKE.length - 1 ? 3200 : 1900);
+    if (wake >= WAKE.length) return stopNarration();
+    playNarration(`wake${wake + 1}`, { delay: 200 });
+    const t = setTimeout(() => setWake((w) => w + 1), reducedMotion ? 400 : wake === WAKE.length - 1 ? 4200 : 1900);
     return () => clearTimeout(t);
   }, [wake, reducedMotion]);
 
   async function commit(tryFor30Days: boolean, values: Servings) {
     setSaving(true);
     setError(null);
-    if (tryFor30Days) setCelebrate(true);
+    if (tryFor30Days) {
+      setCelebrate(true);
+      setTimeout(() => sfx.gate(), 150);
+    }
     try {
       const [res] = await Promise.all([
         apiCommit({
@@ -150,7 +168,7 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pb-24 sm:px-4">
+    <div className="mx-auto w-full max-w-7xl px-6 sm:px-10">
       <AnimatePresence>
         {wake < WAKE.length && (
           <motion.button
@@ -167,7 +185,7 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2 }}
-                className={cn("font-serif", i < 2 ? "text-2xl text-void-200 sm:text-4xl" : "max-w-xl text-2xl text-void-50 sm:text-4xl")}
+                className={cn("font-serif", i < 2 ? "text-2xl text-[#cfc6b4] sm:text-4xl" : "max-w-xl text-2xl text-[#f4ecdd] sm:text-4xl")}
               >
                 {l}
               </motion.p>
@@ -176,95 +194,129 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
         )}
       </AnimatePresence>
 
-      <header className="mb-5 space-y-2 text-center">
-        <h2 className="font-serif text-3xl leading-tight text-void-50 sm:text-5xl">
-          {anyFood ? "They are waiting behind your fence." : "Your fence is empty."}
-        </h2>
-        <p className="text-sm text-void-400 sm:text-base">
-          {anyFood
-            ? `Every animal your plate needs for the rest of your life. About ${years} years.`
-            : "You told us you eat none of these. No one is waiting."}
-        </p>
-      </header>
+      {!anyFood && (
+        <header className="mb-5 space-y-3 text-center">
+          <h2 className="riso-title font-serif text-[clamp(1.75rem,8vh,3.5rem)] leading-tight text-void-50">Your fence is empty.</h2>
+          <p className="text-void-300">You told us you eat none of these. No one is waiting.</p>
+        </header>
+      )}
 
       {anyFood && (
-        <>
-          <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-void-950 shadow-[0_30px_120px_-40px_rgba(214,130,46,0.35)]">
-            <GateField groups={groups} progress={totalBefore > 0 ? released / totalBefore : 0} celebrate={celebrate} reducedMotion={reducedMotion} />
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 sm:p-6">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.25em] text-void-400 sm:text-xs">Behind the fence</p>
-                <Rolling value={totalNow} className="font-serif text-4xl tabular-nums text-void-50 sm:text-6xl" />
-              </div>
-              <div className="text-right">
-                <p className="text-[10px] uppercase tracking-[0.25em] text-earth-vegan-light/80 sm:text-xs">Walking free</p>
-                <Rolling
-                  value={released}
-                  className={cn("font-serif text-4xl tabular-nums sm:text-6xl", hasChange ? "text-earth-vegan-light" : "text-void-600")}
-                />
-              </div>
-            </div>
-          </section>
+        <div className="grid grid-cols-[1.45fr_1fr] items-start gap-6 sm:gap-10">
+          <div className="space-y-3">
+            <header className="space-y-1">
+              <h2 className="riso-title font-serif text-[clamp(1.3rem,5.5vh,2.6rem)] leading-tight text-void-50">
+                They are waiting behind your fence.
+              </h2>
+              <p className="text-[clamp(0.8rem,2.4vh,1rem)] text-void-300">
+                Every animal your plate needs for the rest of your life. About {years} years.
+              </p>
+            </header>
 
-          <ul className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-void-400">
-            {groups.map((g) => (
-              <li key={g.kind} className="flex items-center gap-1.5">
-                <AnimalIcon kind={g.kind as AnimalKind} width={22} />
-                {formatAnimals(now[g.kind])} {now[g.kind] >= 0.95 && now[g.kind] < 1.05 ? ANIMALS[g.kind].singular : ANIMALS[g.kind].plural}
-                {g.scale > 1 && <span className="text-void-600">· 1 icon = {g.scale}</span>}
+            <section className="sheet relative overflow-hidden">
+              <GateField groups={groups} progress={totalBefore > 0 ? released / totalBefore : 0} celebrate={celebrate} reducedMotion={reducedMotion} />
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3 sm:p-5">
+                <div>
+                  <p className="label-type text-void-300">Behind the fence</p>
+                  <Rolling value={totalNow} className="font-serif text-[clamp(1.75rem,7vh,3.75rem)] tabular-nums text-void-50" />
+                </div>
+                <div className="text-right">
+                  <p className="label-type text-earth-vegan-light">Walking free</p>
+                  <Rolling
+                    value={released}
+                    className={cn("font-serif text-[clamp(1.75rem,7vh,3.75rem)] tabular-nums", hasChange ? "text-earth-vegan-light" : "text-void-500")}
+                  />
+                </div>
+              </div>
+            </section>
+
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-void-300">
+              {groups.map((g) => (
+                <li key={g.kind} className="flex items-center gap-1.5">
+                  <DoodleIcon kind={g.kind as AnimalKind} width={28} />
+                  {formatAnimals(now[g.kind])} {now[g.kind] >= 0.95 && now[g.kind] < 1.05 ? ANIMALS[g.kind].singular : ANIMALS[g.kind].plural}
+                  {g.scale > 1 && <span className="text-void-500">· 1 icon = {g.scale}</span>}
+                </li>
+              ))}
+              <li>
+                <Link href="/method" target="_blank" className="font-bold underline decoration-2 underline-offset-2 hover:text-void-50">
+                  How we count
+                </Link>
               </li>
-            ))}
-            <li>
-              <Link href="/method" target="_blank" className="text-void-500 underline-offset-2 hover:text-dawn-300 hover:underline">
-                How we count
-              </Link>
-            </li>
-          </ul>
+            </ul>
+          </div>
 
-          <section className="mx-auto mt-10 max-w-3xl space-y-5 text-center">
-            <h3 className="font-serif text-2xl text-void-50 sm:text-3xl">Open the gate for 30 days?</h3>
+          <section className="space-y-[1.6vh]">
+            <p className="label-type inline-block -rotate-1 bg-riso-green px-3 py-1 text-paper [@media(max-height:520px)]:hidden">Your choice</p>
+            <h3 className="font-serif text-[clamp(1.2rem,4.8vh,2.2rem)] leading-tight text-void-50">Open the gate for 30 days?</h3>
 
-            <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Choose a change">
-              {PRESETS.map((preset) => {
-                const target = preset.apply(start);
-                const frees = totalBefore - totalAnimals(animalsAffected(target, years));
-                const on = sameServings(servings, target) && frees > 0.005;
+            <div className="grid gap-[1.4vh]" role="group" aria-label="Choose a change">
+              {options.map(({ preset, target, frees }) => {
+                const on = picked === preset.id && sameServings(servings, target);
                 return (
                   <motion.button
                     key={preset.id}
                     type="button"
-                    disabled={saving || frees <= 0.005}
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => setServings(on ? start : target)}
+                    disabled={saving}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setPicked(on ? null : preset.id);
+                      setServings(on ? start : target);
+                    }}
                     aria-pressed={on}
                     className={cn(
-                      "relative overflow-hidden rounded-2xl border px-5 py-5 text-left transition-colors",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300 disabled:opacity-40",
+                      "flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-[clamp(0.3rem,1.4vh,0.9rem)] text-left transition-all disabled:opacity-40",
                       on
-                        ? "border-earth-vegan-light/70 bg-earth-vegan-dark/60 shadow-[0_0_40px_-10px_rgba(155,184,168,0.6)]"
-                        : "border-white/10 bg-white/[0.03] hover:border-white/25"
+                        ? "-rotate-1 border-void-50 bg-riso-green text-paper shadow-stamp-sm"
+                        : "border-void-50/50 bg-void-900 text-void-50 hover:border-void-50"
                     )}
                   >
-                    <span className="block font-serif text-xl text-void-50">{preset.label}</span>
-                    <span className="block text-xs text-void-400">{preset.hint}</span>
-                    <span className={cn("mt-3 block font-serif text-3xl tabular-nums", on ? "text-earth-vegan-light" : "text-void-200")}>
-                      {formatAnimals(frees)}
+                    <span>
+                      <span className="block font-serif text-[clamp(1rem,3.4vh,1.25rem)] leading-tight">{preset.label}</span>
+                      <span className={cn("block text-xs", on ? "text-paper/80" : "text-void-400")}>{preset.hint}</span>
                     </span>
-                    <span className="block text-xs text-void-400">walk free</span>
+                    <span className="text-right">
+                      <span className="block font-serif text-[clamp(1.2rem,4.4vh,1.9rem)] leading-none tabular-nums">{formatAnimals(frees)}</span>
+                      <span className={cn("label-type block", on ? "text-paper/80" : "text-void-400")}>walk free</span>
+                    </span>
                   </motion.button>
                 );
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setTune((v) => !v)}
-              aria-expanded={tune}
-              className="text-sm text-void-400 underline-offset-4 hover:text-void-100 hover:underline"
-            >
-              {tune ? "Hide" : "Or choose food by food"}
-            </button>
+            <div className="flex flex-col items-start gap-1.5">
+              <motion.button
+                type="button"
+                disabled={saving || !hasChange}
+                onClick={() => void commit(true, servings)}
+                animate={hasChange && !saving && !reducedMotion ? { scale: [1, 1.03, 1] } : { scale: 1 }}
+                transition={{ duration: 1.8, repeat: hasChange ? Infinity : 0 }}
+                className="btn-stamp w-full px-6 py-[clamp(0.5rem,2.2vh,0.85rem)] text-base sm:text-lg"
+              >
+                {celebrate ? "Opening the gate…" : hasChange ? `Open the gate for ${formatAnimals(released)}` : "Pick a change above"}
+              </motion.button>
+              {hasChange && !saving && (
+                <p className="text-xs text-void-400 [@media(max-height:520px)]:hidden">I&apos;ll try it for 30 days. We&apos;ll check in after.</p>
+              )}
+              <div className="flex w-full items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTune((v) => !v)}
+                  aria-expanded={tune}
+                  className="text-sm font-bold text-void-300 underline decoration-2 underline-offset-4 hover:text-void-50"
+                >
+                  {tune ? "Hide" : "Or choose food by food"}
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void commit(false, start)}
+                  className="shrink-0 text-sm font-bold text-void-400 underline decoration-2 underline-offset-4 hover:text-void-50 disabled:opacity-40"
+                >
+                  Not now
+                </button>
+              </div>
+            </div>
             <AnimatePresence initial={false}>
               {tune && (
                 <motion.div
@@ -273,7 +325,7 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="grid gap-3 pt-1 text-left sm:grid-cols-2">
+                  <div className="grid gap-3 pt-1 text-left">
                     {PRODUCTS.filter((p) => start[p.id] > 0).map((p) => (
                       <ServingsSlider
                         key={p.id}
@@ -288,51 +340,20 @@ export function ImpactAdjust({ journeyPublicId, initial, ageBracket, journeyStar
                 </motion.div>
               )}
             </AnimatePresence>
-
-            <div className="flex flex-col items-center gap-3 pt-4">
-              <motion.button
-                type="button"
-                disabled={saving || !hasChange}
-                onClick={() => void commit(true, servings)}
-                animate={hasChange && !saving && !reducedMotion ? { scale: [1, 1.03, 1] } : { scale: 1 }}
-                transition={{ duration: 1.8, repeat: hasChange ? Infinity : 0 }}
-                className={cn(
-                  "rounded-full px-10 py-4 text-lg font-medium transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dawn-300 focus-visible:ring-offset-2 focus-visible:ring-offset-void-950",
-                  hasChange ? "bg-earth-vegan-light text-void-950 hover:bg-[#b5d1c1]" : "cursor-not-allowed bg-white/5 text-void-500"
-                )}
-              >
-                {celebrate ? "Opening the gate…" : hasChange ? `Open the gate for ${formatAnimals(released)}` : "Pick a change above"}
-              </motion.button>
-              {hasChange && !saving && <p className="text-xs text-void-500">I&apos;ll try it for 30 days. We&apos;ll check in after.</p>}
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void commit(false, start)}
-                className="text-sm text-void-500 hover:text-void-300 disabled:opacity-40"
-              >
-                Not now
-              </button>
-            </div>
           </section>
-        </>
+        </div>
       )}
 
       {!anyFood && (
         <div className="flex justify-center pt-6">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void commit(false, servings)}
-            className="rounded-full bg-dawn-500 px-8 py-3 text-void-950 hover:bg-dawn-400"
-          >
+          <button type="button" disabled={saving} onClick={() => void commit(false, servings)} className="btn-stamp px-8 py-3">
             {saving ? "Saving…" : "Continue"}
           </button>
         </div>
       )}
 
       {error && (
-        <p className="mt-4 text-center text-sm text-red-300" role="alert">
+        <p className="mt-4 text-center text-sm font-bold text-alert" role="alert">
           {error}
         </p>
       )}
